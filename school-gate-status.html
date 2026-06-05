@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة حالة باب المؤسسة التعليمية</title>
+  <style>
+    :root {
+      --green-50: #EAF3DE; --green-200: #97C459; --green-600: #3B6D11; --green-800: #27500A;
+      --red-50: #FCEBEB; --red-200: #F09595; --red-600: #A32D2D; --red-800: #791F1F;
+      --blue-50: #E6F1FB; --blue-600: #185FA5; --blue-800: #0C447C;
+      --gray-50: #F1EFE8; --gray-100: #D3D1C7; --gray-400: #888780; --gray-800: #444441;
+      --font: 'Segoe UI', Tahoma, Arial, sans-serif;
+      --radius-md: 8px; --radius-lg: 12px;
+      --bg: #ffffff; --bg2: #f7f6f2; --bg3: #f1efe8;
+      --text1: #1a1a18; --text2: #5f5e5a; --text3: #888780;
+      --border: rgba(0,0,0,0.12);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1a; --bg2: #252523; --bg3: #2c2c2a;
+        --text1: #f0ede8; --text2: #b4b2a9; --text3: #888780;
+        --border: rgba(255,255,255,0.12);
+        --green-50: #173404; --green-600: #97C459; --green-800: #C0DD97;
+        --red-50: #501313; --red-600: #F09595; --red-800: #F7C1C1;
+        --blue-50: #042C53; --blue-600: #85B7EB; --blue-800: #B5D4F4;
+        --gray-50: #2C2C2A; --gray-100: #444441;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font); background: var(--bg3);
+      color: var(--text1); direction: rtl;
+      min-height: 100vh;
+    }
+    .page { max-width: 720px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+
+    /* Header */
+    .header {
+      text-align: center; margin-bottom: 1.5rem;
+      padding-bottom: 1rem; border-bottom: 0.5px solid var(--border);
+    }
+    .header h1 { font-size: 1.2rem; font-weight: 500; color: var(--text1); }
+    .header p { font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+    /* Clock */
+    .clock-card {
+      background: var(--bg2); border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1rem 1.25rem;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .clock-time { font-size: 2.2rem; font-weight: 500; color: var(--text1); letter-spacing: 2px; }
+    .clock-meta { font-size: 13px; color: var(--text2); margin-top: 3px; }
+    .clock-day { font-size: 15px; font-weight: 500; color: var(--text1); }
+
+    /* Status */
+    .status-card {
+      border-radius: var(--radius-lg); padding: 1.75rem;
+      text-align: center; margin-bottom: 1rem; border: 2px solid;
+      transition: background 0.4s, border-color 0.4s;
+    }
+    .status-card.open { background: var(--green-50); border-color: var(--green-600); }
+    .status-card.closed { background: var(--red-50); border-color: var(--red-600); }
+    .status-icon { font-size: 3rem; margin-bottom: 0.5rem; }
+    .status-label { font-size: 1.5rem; font-weight: 500; margin-bottom: 6px; }
+    .status-card.open .status-label { color: var(--green-800); }
+    .status-card.closed .status-label { color: var(--red-800); }
+    .status-desc { font-size: 14px; }
+    .status-card.open .status-desc { color: var(--green-600); }
+    .status-card.closed .status-desc { color: var(--red-600); }
+
+    /* Next bar */
+    .next-bar {
+      background: var(--bg2); border: 0.5px solid var(--border);
+      border-radius: var(--radius-md); padding: 0.65rem 1rem;
+      font-size: 13px; color: var(--text2);
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 1rem;
+    }
+
+    /* Section title */
+    .section-title {
+      font-size: 13px; font-weight: 500; color: var(--text2);
+      margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .edit-btn {
+      font-size: 12px; padding: 4px 12px;
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border);
+      background: var(--bg2); color: var(--text2);
+      cursor: pointer; display: flex; align-items: center; gap: 4px;
+    }
+    .edit-btn:hover { background: var(--gray-50); }
+
+    /* Schedule grid */
+    .schedule-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 8px; margin-bottom: 1rem;
+    }
+    .slot-card {
+      background: var(--bg); border: 0.5px solid var(--border);
+      border-radius: var(--radius-md); padding: 0.75rem 1rem;
+    }
+    .slot-card.active-slot { border-color: var(--green-600); background: var(--green-50); }
+    .slot-label { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+    .slot-card.active-slot .slot-label { color: var(--green-800); }
+    .slot-time { font-size: 14px; font-weight: 500; color: var(--text1); }
+    .slot-card.active-slot .slot-time { color: var(--green-600); }
+    .slot-badge {
+      font-size: 10px; padding: 2px 8px;
+      border-radius: 99px; display: inline-block; margin-top: 4px;
+    }
+    .badge-open { background: #C0DD97; color: #27500A; }
+    .badge-closed { background: #F7C1C1; color: #791F1F; }
+
+    /* Edit Panel */
+    .edit-panel {
+      background: var(--bg); border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1rem 1.25rem;
+      margin-bottom: 1rem; display: none;
+    }
+    .edit-panel.visible { display: block; }
+    .edit-panel-title {
+      font-size: 14px; font-weight: 500; color: var(--text1);
+      margin-bottom: 1rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .close-panel {
+      font-size: 20px; cursor: pointer; color: var(--text2);
+      background: none; border: none; line-height: 1;
+    }
+    .slot-row {
+      background: var(--bg2); border: 0.5px solid var(--border);
+      border-radius: var(--radius-md); padding: 0.75rem 1rem;
+      margin-bottom: 8px;
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .slot-row-label { font-size: 13px; font-weight: 500; color: var(--text1); min-width: 120px; flex: 1; }
+    .time-field { display: flex; align-items: center; gap: 6px; }
+    .time-field label { font-size: 11px; color: var(--text2); }
+    .time-field input[type="time"] {
+      font-size: 13px; padding: 5px 8px;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg); color: var(--text1); width: 105px;
+    }
+    .delete-slot {
+      font-size: 18px; color: var(--red-600);
+      cursor: pointer; background: none; border: none; padding: 2px 4px;
+    }
+    .add-slot-row {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end;
+      margin-top: 8px; padding-top: 10px;
+      border-top: 0.5px solid var(--border);
+    }
+    .add-slot-row input[type="text"] {
+      font-size: 13px; padding: 5px 10px;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg); color: var(--text1);
+      flex: 1; min-width: 120px;
+    }
+    .btn-add {
+      font-size: 13px; padding: 6px 14px;
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--green-600);
+      background: var(--green-50); color: var(--green-800);
+      cursor: pointer;
+    }
+    .btn-add:hover { background: #C0DD97; }
+    .btn-save {
+      width: 100%; margin-top: 10px;
+      font-size: 14px; font-weight: 500; padding: 9px;
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--blue-600);
+      background: var(--blue-50); color: var(--blue-800);
+      cursor: pointer;
+    }
+    .btn-save:hover { background: #B5D4F4; }
+
+    /* Days */
+    .days-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1rem; }
+    .day-badge {
+      font-size: 12px; padding: 4px 10px;
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border);
+      background: var(--bg2); color: var(--text2);
+    }
+    .day-badge.today {
+      background: var(--blue-50); color: var(--blue-800);
+      border-color: var(--blue-600); font-weight: 500;
+    }
+    .day-badge.off {
+      background: var(--bg3); color: var(--text3);
+      text-decoration: line-through;
+    }
+    .footer { font-size: 11px; color: var(--text3); text-align: center; margin-top: 0.5rem; }
+
+    @media (max-width: 480px) {
+      .schedule-grid { grid-template-columns: 1fr; }
+      .clock-time { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>&#x1F3EB; لوحة حالة باب المؤسسة التعليمية</h1>
+    <p>تتحدث تلقائياً حسب التوقيت الرسمي للمغرب</p>
+  </div>
+
+  <div class="clock-card">
+    <div>
+      <div class="clock-time" id="clockTime">--:--:--</div>
+      <div class="clock-meta" id="clockMeta">--</div>
+    </div>
+    <div style="text-align:left">
+      <div style="font-size:12px;color:var(--text2);margin-bottom:2px;">اليوم</div>
+      <div class="clock-day" id="clockDay">--</div>
+    </div>
+  </div>
+
+  <div id="statusCard" class="status-card closed">
+    <div class="status-icon" id="statusIcon">🚪</div>
+    <div class="status-label" id="statusLabel">جارٍ التحميل...</div>
+    <div class="status-desc" id="statusDesc"></div>
+  </div>
+
+  <div class="next-bar">
+    ⏰ <span id="nextTxt">جارٍ الحساب...</span>
+  </div>
+
+  <div class="section-title" style="margin-bottom:6px;">
+    <span>📅 أيام الدراسة</span>
+  </div>
+  <div class="days-row" id="daysRow"></div>
+
+  <div class="section-title">
+    <span>🕐 جدول فتح وغلق الباب</span>
+    <button class="edit-btn" onclick="toggleEdit()">
+      ✏️ <span id="editBtnTxt">تعديل الجدول</span>
+    </button>
+  </div>
+
+  <div class="edit-panel" id="editPanel">
+    <div class="edit-panel-title">
+      <span>⚙️ تعديل الأوقات</span>
+      <button class="close-panel" onclick="toggleEdit()">×</button>
+    </div>
+    <div id="editRows"></div>
+    <div class="add-slot-row">
+      <input type="text" id="newLabel" placeholder="اسم الفترة مثال: استراحة" />
+      <div class="time-field"><label>من</label><input type="time" id="newOpen" value="09:00" /></div>
+      <div class="time-field"><label>إلى</label><input type="time" id="newClose" value="09:20" /></div>
+      <button class="btn-add" onclick="addSlot()">+ إضافة</button>
+    </div>
+    <button class="btn-save" onclick="saveAndClose()">💾 حفظ وتطبيق</button>
+  </div>
+
+  <div class="schedule-grid" id="scheduleGrid"></div>
+
+  <div class="footer">تتحدث الحالة تلقائياً كل ثانية · التوقيت الرسمي للمغرب</div>
+</div>
+
+<script>
+const DAYS_AR = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const MONTHS_AR = ['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'];
+const SCHOOL_DAYS = [1,2,3,4,5];
+
+let schedule = [
+  { label: 'دخول الصباح',        open: '07:30', close: '08:10' },
+  { label: 'استراحة الضحى',      open: '10:00', close: '10:20' },
+  { label: 'دخول ما بعد الزوال', open: '14:00', close: '14:20' },
+  { label: 'خروج المساء',        open: '17:00', close: '17:30' },
+];
+
+// Load saved schedule from localStorage if available
+try {
+  const saved = localStorage.getItem('schoolSchedule');
+  if (saved) schedule = JSON.parse(saved);
+} catch(e) {}
+
+function saveSchedule() {
+  try { localStorage.setItem('schoolSchedule', JSON.stringify(schedule)); } catch(e) {}
+}
+
+function toMins(hhmm) {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function getStatus(now) {
+  if (!SCHOOL_DAYS.includes(now.getDay()))
+    return { open: false, reason: 'يوم عطلة — الباب مغلق', next: null, idx: -1 };
+  const mins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+  const sorted = [...schedule].sort((a, b) => toMins(a.open) - toMins(b.open));
+  for (let i = 0; i < sorted.length; i++) {
+    if (mins >= toMins(sorted[i].open) && mins < toMins(sorted[i].close))
+      return { open: true, reason: sorted[i].label, next: { label: 'الإغلاق القادم', time: sorted[i].close }, idx: schedule.indexOf(sorted[i]) };
+  }
+  for (let i = 0; i < sorted.length; i++) {
+    if (toMins(sorted[i].open) > mins)
+      return { open: false, reason: 'الباب مغلق مؤقتاً', next: { label: 'الفتح القادم', time: sorted[i].open }, idx: -1 };
+  }
+  return { open: false, reason: 'انتهى الدوام اليومي', next: null, idx: -1 };
+}
+
+function countdown(now, hhmm) {
+  const [th, tm] = hhmm.split(':').map(Number);
+  let diff = (th * 60 + tm) * 60 - (now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds());
+  if (diff <= 0) return null;
+  const h = Math.floor(diff / 3600), m = Math.floor((diff % 3600) / 60), s = diff % 60;
+  return h > 0 ? h+'س '+m+'د '+s+'ث' : m > 0 ? m+'د '+s+'ث' : s+'ث';
+}
+
+function buildGrid(status) {
+  const g = document.getElementById('scheduleGrid');
+  g.innerHTML = '';
+  const sorted = [...schedule].sort((a, b) => toMins(a.open) - toMins(b.open));
+  sorted.forEach(slot => {
+    const active = status.idx === schedule.indexOf(slot);
+    const d = document.createElement('div');
+    d.className = 'slot-card' + (active ? ' active-slot' : '');
+    d.innerHTML = '<div class="slot-label">'+slot.label+'</div>'
+      +'<div class="slot-time">'+slot.open+' — '+slot.close+'</div>'
+      +'<span class="slot-badge '+(active?'badge-open':'badge-closed')+'">'+(active?'● مفتوح الآن':'مغلق')+'</span>';
+    g.appendChild(d);
+  });
+}
+
+function buildDaysRow(now) {
+  const row = document.getElementById('daysRow');
+  row.innerHTML = '';
+  const order = [1,2,3,4,5,6,0];
+  const labels = ['الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد'];
+  order.forEach((d,i) => {
+    const b = document.createElement('div');
+    b.className = 'day-badge';
+    if (d === now.getDay()) b.classList.add('today');
+    if (!SCHOOL_DAYS.includes(d)) b.classList.add('off');
+    b.textContent = labels[i];
+    row.appendChild(b);
+  });
+}
+
+function buildEditRows() {
+  const c = document.getElementById('editRows');
+  c.innerHTML = '';
+  schedule.forEach((slot, i) => {
+    const row = document.createElement('div');
+    row.className = 'slot-row';
+    row.innerHTML = '<div class="slot-row-label">'+slot.label+'</div>'
+      +'<div class="time-field"><label>من</label><input type="time" id="o_'+i+'" value="'+slot.open+'" /></div>'
+      +'<div class="time-field"><label>إلى</label><input type="time" id="c_'+i+'" value="'+slot.close+'" /></div>'
+      +'<button class="delete-slot" onclick="deleteSlot('+i+')" title="حذف">🗑</button>';
+    c.appendChild(row);
+  });
+}
+
+function toggleEdit() {
+  const panel = document.getElementById('editPanel');
+  const btn = document.getElementById('editBtnTxt');
+  const visible = panel.classList.toggle('visible');
+  btn.textContent = visible ? 'إخفاء' : 'تعديل الجدول';
+  if (visible) buildEditRows();
+}
+
+function saveAndClose() {
+  schedule.forEach((slot, i) => {
+    const o = document.getElementById('o_'+i);
+    const c = document.getElementById('c_'+i);
+    if (o && c) { slot.open = o.value; slot.close = c.value; }
+  });
+  saveSchedule();
+  toggleEdit();
+}
+
+function deleteSlot(i) {
+  if (schedule.length <= 1) return;
+  schedule.splice(i, 1);
+  saveSchedule();
+  buildEditRows();
+}
+
+function addSlot() {
+  const lbl = document.getElementById('newLabel').value.trim();
+  const op = document.getElementById('newOpen').value;
+  const cl = document.getElementById('newClose').value;
+  if (!lbl) { document.getElementById('newLabel').focus(); return; }
+  schedule.push({ label: lbl, open: op, close: cl });
+  document.getElementById('newLabel').value = '';
+  saveSchedule();
+  buildEditRows();
+}
+
+let lastDay = -1;
+function tick() {
+  const now = new Date();
+  document.getElementById('clockTime').textContent =
+    String(now.getHours()).padStart(2,'0')+':'+
+    String(now.getMinutes()).padStart(2,'0')+':'+
+    String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clockMeta').textContent =
+    now.getDate()+' '+MONTHS_AR[now.getMonth()]+' '+now.getFullYear();
+  document.getElementById('clockDay').textContent = DAYS_AR[now.getDay()];
+
+  if (now.getDay() !== lastDay) { buildDaysRow(now); lastDay = now.getDay(); }
+
+  const st = getStatus(now);
+  const card = document.getElementById('statusCard');
+  card.className = 'status-card '+(st.open?'open':'closed');
+  document.getElementById('statusIcon').textContent = st.open ? '🟢' : '🔴';
+  document.getElementById('statusLabel').textContent = st.open ? 'الباب مفتوح ✅' : 'الباب مغلق 🔒';
+  document.getElementById('statusDesc').textContent = st.reason;
+
+  const nt = document.getElementById('nextTxt');
+  if (st.next) {
+    const cd = countdown(now, st.next.time);
+    nt.textContent = cd ? st.next.label+': '+st.next.time+' (بعد '+cd+')' : st.next.label+': '+st.next.time;
+  } else {
+    nt.textContent = 'لا توجد تغييرات قادمة اليوم';
+  }
+  buildGrid(st);
+}
+
+tick();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
